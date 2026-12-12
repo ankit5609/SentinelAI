@@ -1,0 +1,20 @@
+[project]
+name = "sentinel-ai"
+version = "1.0.0"
+description = "Real-Time Log Anomaly Detection & Hybrid RAG Root-Cause Agent"
+requires-python = ">=3.11"
+authors = [
+    {name = "Ankit Kumar", email = "ankitkr5609@gmail.com"}
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

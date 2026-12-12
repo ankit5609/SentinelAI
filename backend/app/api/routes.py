@@ -1,6 +1,7 @@
 """FastAPI HTTP and WebSocket routes for SentinelAI."""
 
 import asyncio
+import hashlib
 import json
 import random
 import secrets
@@ -9,7 +10,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
-from fastapi import Depends, Header, APIRouter, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, Header, HTTPException, WebSocket, WebSocketDisconnect
 
 from app.api.schemas import (
     AnalyzeLogsRequest,
@@ -28,6 +29,10 @@ router = APIRouter()
 
 
 def valid(token: str, key: str) -> bool:
+    if key.startswith("sha256:"):
+        return len(token) >= 32 and secrets.compare_digest(
+            hashlib.sha256(token.encode()).hexdigest().encode(), key[7:].encode()
+        )
     return len(key) >= 32 and secrets.compare_digest(token.encode(), key.encode())
 
 

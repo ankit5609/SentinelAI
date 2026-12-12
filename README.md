@@ -1,24 +1,28 @@
 # SentinelAI
 
-SentinelAI groups logs into windows, flags unusual patterns and retrieves troubleshooting steps from ten operations runbooks. The dashboard shows the evidence behind each alert and lets you revisit earlier diagnoses.
+SentinelAI helps an engineer investigate a burst of application errors. Give it a batch of log lines and it scores the window, highlights unusual patterns and retrieves a relevant operations runbook. An incident report brings the evidence, likely cause and suggested actions into one view.
 
-[Watch the guided demo](docs/demo.mp4) · [Inspect a diagnosis](docs/diagnosis.png) · [Interview and design notes](docs/interview.md)
+**[Open the dashboard](https://sentinelai.arclite.site) · [Watch the captioned walkthrough (MP4)](docs/demo.mp4)**
 
-![Dashboard showing an example hour with eight anomalies](docs/dashboard.png)
+[![SentinelAI dashboard showing the payments database spike and the selected incident](docs/getting-started.png)](docs/demo.mp4)
 
-## Get started
+## Try it
 
-![Interactive investigation dashboard](docs/getting-started.png)
+Open the dashboard and select **Play demo**. Follow a payments database spike from the raw PostgreSQL error to the deadlock diagnosis, then inspect the suggested recovery steps. The public walkthrough uses sample data and works with the backend switched off.
 
-Dashboard opens first. Select a score or a recent incident and switch among Evidence, Diagnosis and Actions. The example data, walkthrough and offline benchmarks are public. Overview shows aggregate metrics. Unlock Log analyzer or Connect to access the shared live workspace.
+In the video, the first 19 seconds follow the guided sample. The second half shows a three-line test file going through the local backend, from upload to scored window to [incident report](docs/diagnosis.png).
 
-- **Analyze my logs** accepts pasted text or a UTF-8 .log or .txt file up to 1 MB. Requests contain up to 200 nonblank lines. Windowing restarts at each request boundary. Scores can overlap within a batch. Disable diagnoses for faster scoring without saving reports.
-- **Connect** provides a test request, cURL and a downloadable Python forwarder. Each POST scores only its own 1–20 lines. Tests can create saved incidents. Use a unique source name for each application.
-- **[Deployment guide](docs/deployment.md)** covers access keys, environment variables, persistent storage and operating limits.
+| What you want to do | What you provide | What you get |
+| --- | --- | --- |
+| Explore an incident | Select a spike or an incident on the dashboard | A timeline, log evidence, diagnosis and suggested actions |
+| Analyze your logs | Unlock **Log analyzer**, then paste text or upload a UTF-8 `.log` or `.txt` file up to 1 MB | Window scores and, when enabled, saved diagnoses for anomalies |
+| Connect an application | Open **Connect** and use the cURL example or Python forwarder with a source name and ingest key | Scored batches, live dashboard updates over WebSocket and incident history |
 
-## Run the recorded scenario
+**Live access.** The frontend runs on Vercel. Log analysis and ingestion require the on-demand Cloud Run backend or a local instance. The dashboard key unlocks a shared workspace. The separate ingest key lets an application send events. Use sanitized logs because saved reports can include excerpts.
 
-Use Python 3.11 and Node 22. The first launch downloads two retrieval models. Run these commands from the project root on macOS or Linux.
+## Run locally
+
+From the repository root on macOS or Linux, use Python 3.11 and Node.js 22. The first launch downloads retrieval models and prepares a synthetic baseline.
 
 ```sh
 python3.11 -m venv backend/.venv
@@ -27,11 +31,17 @@ backend/.venv/bin/python -m pip install -r backend/requirements.txt
 ./demo.sh
 ```
 
-Open [the dashboard](http://127.0.0.1:8158). Select **Play demo** for a three-step walkthrough of a PostgreSQL deadlock. The default **Sample data** view uses illustrative incidents and metrics. It works without a running inference service and does not write to incident history.
+Open the [local dashboard](http://127.0.0.1:8158). To reproduce the live part of the video, unlock **Log analyzer** with the key from `backend/demo-artifacts/DASHBOARD_KEY`. Paste the lines below, leave **Generate and save diagnoses** enabled, click **Analyze logs** and open the result.
 
-For local live access, copy the value from `backend/demo-artifacts/DASHBOARD_KEY` into the private workspace form in **Connect**. Then open **Overview**, choose **Simulate**, pick a scenario and click **Run simulation**. The dashboard switches to **Live data**. Review the result, then open **Incidents** to find saved diagnoses. After a reload, switch back to **Live data** to see them. The timeline shows the latest windows received in this browser session.
+```text
+ERROR PostgresExecutor deadlock detected while waiting for ShareLock
+ERROR database timeout
+ERROR transaction aborted
+```
 
-The demo uses a separate synthetic baseline in `backend/demo-artifacts`, local runbook analysis and a memory buffer when Redis is unavailable. Synthetic scores measure simulator behavior. The BGL results below come from separate artifacts. BGL models can flag ordinary microservice traffic as unfamiliar.
+Batch analysis processes up to 200 nonblank lines per request. Streaming ingestion scores each POST independently and accepts 1–20 lines per batch. The demo's synthetic baseline is separate from the models used in the BGL evaluation below.
+
+For an interview deployment, run `./interview` from the project root and `./interview stop` after the session. The [deployment guide](docs/deployment.md) covers Google Cloud permissions, keys, costs and storage. The [design notes](docs/interview.md) explain the implementation choices.
 
 ## Data flow
 

@@ -2,13 +2,26 @@
 
 By default the React UI, API and WebSocket share one HTTPS origin. Use a single backend process and replica. Live events, client connections and drift counters are process-local. All dashboard key holders share the same incident history and can see incoming logs. Source names are labels, not access controls. Use separate deployments for independent customers.
 
+## Temporary interview on Google Cloud Run
+
+From the repository root, run `./interview` to build and deploy the dashboard and backend at one URL. The Vercel frontend at https://sentinelai.arclite.site can also use the service. The script allows that origin, and the frontend uses the API URL configured at build time. The default target is `sentinelai-interview` in `codeforge-514414`, Mumbai (`asia-south1`). To change projects, export `SENTINEL_PROJECT` before using any of the commands.
+
+Use Python 3, curl and an authenticated gcloud CLI. Run `./interview check` to inspect the source bundle, project and billing state without deploying. The deploying account needs permission to enable APIs, manage service accounts and IAM bindings, build from source and deploy a public service. The first build downloads model weights. Allow extra time and retry if a new IAM grant is still propagating.
+
+1. Open the printed URL after the health and metrics checks pass. Use `./interview status` to recover the URL.
+2. On macOS run `pbcopy < ~/.config/sentinelai/interview/codeforge-514414/DASHBOARD_KEY`, then paste into **Connect** and unlock. Use the separate `INGEST_KEY` file in that directory for senders. Keep both private. The command reuses the keys on this computer and passes only their hashes to Cloud Run.
+3. Use sanitized examples. This deployment trains on synthetic logs and uses local runbook retrieval. SQLite and live data can disappear when the instance stops.
+4. Run `./interview stop` after the session to delete the service. The command checks its ownership label first. If deployment fails after creating the service, check status and stop it if needed.
+
+The service uses request-based CPU allocation, 1 CPU, 2 GiB RAM and zero to one instance. Open live connections can keep it active. Builds, requests and storage can cost credits. Stopping leaves build uploads, images, enabled APIs, service accounts and the builder's IAM grant in the project.
+
 ## Local demo
 
 Run `./demo.sh` after installing dependencies as described in the README. The launcher generates two local secrets in the ignored directory `backend/demo-artifacts/`. Copy DASHBOARD_KEY into the Connect or Log analyzer unlock form. On macOS use `tr -d '\n' < backend/demo-artifacts/DASHBOARD_KEY | pbcopy`. The tab holds the key in memory until reload. For a local forwarding test, set `export INGEST_KEY="$(cat backend/demo-artifacts/INGEST_KEY)"` in the shell running the sender. Never publish these files.
 
 ## Separate frontend on Vercel
 
-Import the GitHub repository with root directory `frontend`, framework Vite, build command `npm run build` and output directory `dist`. Set `VITE_API_BASE_URL` to the HTTPS origin of the running backend, for example `https://your-space.hf.space`. Use the application host without an /api suffix or the huggingface.co catalog path. Rebuild after changing this variable.
+Import the GitHub repository with root directory `frontend`, framework Vite, build command `npm run build` and output directory `dist`. Set `VITE_API_BASE_URL` to the HTTPS origin of the running backend, for example `https://sentinelai-interview-671061219317.asia-south1.run.app`. Use the application host without an /api suffix or the huggingface.co catalog path. Leave `VITE_DEMO_ONLY` unset for live access. Rebuild after changing these variables. The sample walkthrough and saved benchmark tables work while Cloud Run is off.
 
 On the backend set `FRONTEND_ORIGIN` to the exact production frontend origin, for example `https://your-project.vercel.app`. Restart the backend. Preview domains require their own origin configuration. The browser opens the WebSocket directly on the backend at `/ws/logs`. Keep both private keys on the backend. Never put them in VITE variables.
 

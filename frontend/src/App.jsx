@@ -18,6 +18,7 @@ import {
   Search,
 } from "lucide-react";
 import { sample, incidents, scenarios } from "./sample";
+import savedBenchmarks from "./benchmarks.json";
 import { Metrics, Timeline, Severity, time, score } from "./Charts";
 
 import { Start, FileInput, Connect, Access } from "./Start";
@@ -290,18 +291,7 @@ export default function App() {
         .catch(() => {});
   }
   useEffect(() => {
-    if (demoOnly) {
-      import("./benchmarks.json").then(({ default: data }) =>
-        read({ offline_benchmarks: data }),
-      );
-      return;
-    }
-    if (!unlocked) {
-      api("benchmarks")
-        .then((data) => read((m) => ({ ...m, offline_benchmarks: data })))
-        .catch(() => {});
-      return;
-    }
+    if (!unlocked) return;
     let closed = false,
       ws,
       timer;
@@ -425,7 +415,7 @@ export default function App() {
     warn("");
     show("sim");
   };
-  const bench = metrics?.offline_benchmarks;
+  const bench = metrics?.offline_benchmarks ?? savedBenchmarks;
   return (
     <>
       <header>
@@ -792,53 +782,50 @@ export default function App() {
             )}
           </section>
         )}
-        {page === 3 &&
-          (bench ? (
-            <>
-              {[
-                [
-                  bench.anomaly_detection?.dataset?.name,
-                  bench.anomaly_detection?.models,
-                  ["precision", "recall", "f1_score", "roc_auc"],
-                ],
-                [
-                  "Runbook retrieval · " +
-                    bench.hybrid_rag?.num_queries +
-                    " queries",
-                  bench.hybrid_rag?.retrieval_comparison,
-                  ["recall_at_1", "recall_at_3", "mrr", "avg_latency_ms"],
-                ],
-              ].map(([name, data, fields], i) => (
-                <section key={i} className="bench">
-                  <h2>{name || "Benchmark unavailable"}</h2>
-                  {data && (
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Method</th>
+        {page === 3 && (
+          <>
+            {[
+              [
+                bench.anomaly_detection?.dataset?.name,
+                bench.anomaly_detection?.models,
+                ["precision", "recall", "f1_score", "roc_auc"],
+              ],
+              [
+                "Runbook retrieval · " +
+                  bench.hybrid_rag?.num_queries +
+                  " queries",
+                bench.hybrid_rag?.retrieval_comparison,
+                ["recall_at_1", "recall_at_3", "mrr", "avg_latency_ms"],
+              ],
+            ].map(([name, data, fields], i) => (
+              <section key={i} className="bench">
+                <h2>{name || "Benchmark unavailable"}</h2>
+                {data && (
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Method</th>
+                        {fields.map((f) => (
+                          <th key={f}>{f.replaceAll("_", " ")}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(data).map(([k, v]) => (
+                        <tr key={k}>
+                          <td>{k.replaceAll("_", " ")}</td>
                           {fields.map((f) => (
-                            <th key={f}>{f.replaceAll("_", " ")}</th>
+                            <td key={f}>{v[f]}</td>
                           ))}
                         </tr>
-                      </thead>
-                      <tbody>
-                        {Object.entries(data).map(([k, v]) => (
-                          <tr key={k}>
-                            <td>{k.replaceAll("_", " ")}</td>
-                            {fields.map((f) => (
-                              <td key={f}>{v[f]}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  )}
-                </section>
-              ))}
-            </>
-          ) : (
-            <section>Waiting for benchmark data from the API.</section>
-          ))}
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </section>
+            ))}
+          </>
+        )}
       </main>
       {modal && (
         <Modal close={close}>

@@ -131,3 +131,14 @@ def test_private_access_and_isolated_batches(tmp_path):
             result = client.post("/api/ingest", json={"source": name, "logs": lines}).json()
             assert result["window"]["raw_logs"] == lines
             assert ws.receive_json()["source"] == name
+
+
+def test_cloud_key_digest():
+    import hashlib
+
+    key = "x" * 48
+    stored = "sha256:" + hashlib.sha256(key.encode()).hexdigest()
+    assert routes.valid(key, stored)
+    assert not routes.valid(stored, stored)
+    assert not routes.valid(key + "x", stored)
+    assert not routes.valid("", "")

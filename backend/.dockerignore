@@ -1,0 +1,11 @@
+
+**/node_modules
+**/.venv
+**/__pycache__
+**/.env
+**/data/raw
+**/*.sqlite3*
+**/logs
+**/demo-artifacts
+**/dist
+.git

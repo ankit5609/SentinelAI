@@ -1,0 +1,41 @@
+{
+  "dataset": {
+    "name": "LogHub Blue Gene/L (BGL)",
+    "total_windows": 10000,
+    "normal_windows": 6109,
+    "anomaly_windows": 3891
+  },
+  "training_summary": {
+    "total_logs_trained": 97391,
+    "total_windows": 4870,
+    "vocab_size": 44,
+    "lstm_final_loss": 0.0907,
+    "lstm_threshold": 1.273
+  },
+  "models": {
+    "isolation_forest": {
+      "precision": 0.1182,
+      "recall": 0.0139,
+      "f1_score": 0.0248,
+      "roc_auc": 0.7491,
+      "pr_auc": 0.7056,
+      "avg_latency_ms_per_window": 0.01
+    },
+    "lstm_autoencoder": {
+      "precision": 0.8871,
+      "recall": 1.0,
+      "f1_score": 0.9402,
+      "roc_auc": 0.971,
+      "pr_auc": 0.9369,
+      "avg_latency_ms_per_window": 0.036
+    },
+    "hybrid_ensemble": {
+      "precision": 0.8656,
+      "recall": 1.0,
+      "f1_score": 0.928,
+      "roc_auc": 0.9673,
+      "pr_auc": 0.9399,
+      "avg_latency_ms_per_window": 0.06
+    }
+  }
+}

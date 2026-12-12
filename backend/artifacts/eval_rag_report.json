@@ -1,0 +1,30 @@
+{
+  "num_queries": 34,
+  "num_indexed_chunks": 46,
+  "retrieval_comparison": {
+    "bm25": {
+      "recall_at_1": 0.7941,
+      "recall_at_3": 0.8824,
+      "mrr": 0.8529,
+      "avg_latency_ms": 0.15
+    },
+    "dense": {
+      "recall_at_1": 0.8824,
+      "recall_at_3": 1.0,
+      "mrr": 0.9363,
+      "avg_latency_ms": 34.54
+    },
+    "hybrid": {
+      "recall_at_1": 0.9412,
+      "recall_at_3": 0.9706,
+      "mrr": 0.9583,
+      "avg_latency_ms": 9.0
+    },
+    "hybrid_plus_cross_encoder": {
+      "recall_at_1": 0.9118,
+      "recall_at_3": 1.0,
+      "mrr": 0.951,
+      "avg_latency_ms": 239.81
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="123 49 482 482" width="64" height="64">
+ <title>SentinelAI</title>
+ <defs>
+  <linearGradient id="left" x1=".3" y1="0" x2=".52" y2="1">
+   <stop stop-color="#a3f650"/><stop offset=".48" stop-color="#19cf83"/><stop offset="1" stop-color="#005247"/>
+  </linearGradient>
+  <linearGradient id="base" x1="0" y1=".15" x2="1" y2=".75">
+   <stop stop-color="#a8f85c"/><stop offset=".6" stop-color="#13c789"/><stop offset="1" stop-color="#005248"/>
+  </linearGradient>
+  <linearGradient id="right" x1=".54" y1="0" x2=".56" y2="1">
+   <stop stop-color="#004940"/><stop offset=".23" stop-color="#009468"/><stop offset=".66" stop-color="#16d487"/><stop offset="1" stop-color="#acf655"/>
+  </linearGradient>
+  <linearGradient id="cap" x1="0" y1="1" x2="1" y2=".55">
+   <stop stop-color="#009966"/><stop offset=".55" stop-color="#31dd82"/><stop offset="1" stop-color="#b4f94f"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#base)" d="M161 260Q180 315 236 306L367 283V424Q335 491 265 449Q191 365 161 260"/>
+ <path fill="#005c4c" opacity=".2" d="M218 385Q310 404 367 315V425Q326 488 265 449Z"/>
+ <path fill="#003e3f" opacity=".22" d="M243 422Q332 447 367 350V425Q325 478 265 449Z"/>
+ <path fill="url(#left)" d="M326 123H268Q235 123 217 140L166 190Q148 207 153 230Q157 264 172 294C186 324 221 333 238 304Z"/>
+ <path fill="#deff88" opacity=".23" d="M326 123H268Q235 123 217 140L166 190Q148 207 153 230L159 258Q180 264 193 261Q175 178 326 123"/>
+ <path fill="url(#right)" d="M492 161Q516 140 542 170L560 188Q580 207 575 229C561 320 452 499 364 527Q316 507 264 448Q337 471 367 418Z"/>
+ <path fill="#b3ff89" opacity=".17" d="M264 448Q348 533 398 445Q531 253 558 187Q580 207 575 229C561 320 452 499 364 527Q316 507 264 448"/>
+ <path fill="#003c35" opacity=".25" d="M492 161Q516 140 542 170L554 182Q520 173 469 209Z"/>
+ <path fill="url(#cap)" d="M360 53L382 123H454Q495 123 512 140L542 170Q527 157 492 164L360 187Z"/>
+ <path fill="#006645" opacity=".16" d="M360 158L478 143Q511 138 542 170Q527 157 492 164L360 187Z"/>
+</svg>

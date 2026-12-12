@@ -1,0 +1,97 @@
+{
+  "anomaly_detection": {
+    "audit": {
+      "train_lines": 100000,
+      "validation_lines": 200000,
+      "test_lines": 200000,
+      "validation_positives": 3891,
+      "original_threshold": 0.5000000000309294,
+      "calibrated_threshold": 0.35433493454216836,
+      "validation_f1_before": 0.02483900643974241,
+      "validation_f1_after": 0.8331548511458556,
+      "exact_validation_duplicates_in_test": 0,
+      "unique_test_sequences": 100
+    },
+    "dataset": {
+      "name": "LogHub Blue Gene/L (BGL)",
+      "total_windows": 10000,
+      "normal_windows": 3620,
+      "anomaly_windows": 6380
+    },
+    "training_summary": {
+      "total_logs_trained": 97391,
+      "total_windows": 4870,
+      "vocab_size": 44,
+      "lstm_final_loss": 0.0977,
+      "lstm_threshold": 1.355
+    },
+    "models": {
+      "isolation_forest": {
+        "tn_fp_fn_tp": [858, 2762, 1, 6379],
+        "precision": 0.6978,
+        "recall": 0.9998,
+        "f1_score": 0.822,
+        "roc_auc": 0.3588,
+        "pr_auc": 0.6372,
+        "avg_latency_ms_per_window": 0.011
+      },
+      "lstm_autoencoder": {
+        "tn_fp_fn_tp": [2909, 711, 2535, 3845],
+        "precision": 0.8439,
+        "recall": 0.6027,
+        "f1_score": 0.7032,
+        "roc_auc": 0.6673,
+        "pr_auc": 0.8129,
+        "avg_latency_ms_per_window": 0.055
+      },
+      "hybrid_ensemble": {
+        "tn_fp_fn_tp": [862, 2758, 0, 6380],
+        "precision": 0.6982,
+        "recall": 1.0,
+        "f1_score": 0.8223,
+        "roc_auc": 0.6693,
+        "pr_auc": 0.8172,
+        "avg_latency_ms_per_window": 0.05
+      }
+    },
+    "original_forest": {
+      "tn_fp_fn_tp": [1314, 2306, 3812, 2568],
+      "precision": 0.5269,
+      "recall": 0.4025,
+      "f1_score": 0.4564,
+      "roc_auc": 0.3588,
+      "pr_auc": 0.6372,
+      "avg_latency_ms_per_window": 0.011
+    }
+  },
+  "hybrid_rag": {
+    "num_queries": 34,
+    "num_indexed_chunks": 46,
+    "retrieval_comparison": {
+      "bm25": {
+        "recall_at_1": 0.7941,
+        "recall_at_3": 0.8824,
+        "mrr": 0.8529,
+        "avg_latency_ms": 0.15
+      },
+      "dense": {
+        "recall_at_1": 0.8824,
+        "recall_at_3": 1.0,
+        "mrr": 0.9363,
+        "avg_latency_ms": 34.54
+      },
+      "hybrid": {
+        "recall_at_1": 0.9412,
+        "recall_at_3": 0.9706,
+        "mrr": 0.9583,
+        "avg_latency_ms": 9.0
+      },
+      "hybrid_plus_cross_encoder": {
+        "recall_at_1": 0.9118,
+        "recall_at_3": 1.0,
+        "mrr": 0.951,
+        "avg_latency_ms": 239.81
+      }
+    }
+  }
+}

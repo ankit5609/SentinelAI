@@ -22,6 +22,9 @@ import { Metrics, Timeline, Severity, time, score } from "./Charts";
 
 import { Start, FileInput, Connect, Access } from "./Start";
 const base = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const demoOnly =
+  import.meta.env.VITE_DEMO_ONLY === "true" ||
+  (!base && location.hostname.endsWith(".vercel.app"));
 const pages = [
   "Overview",
   "Incidents",
@@ -196,7 +199,7 @@ function Demo({ finish, live }) {
           <ArrowRight />
         </button>
       </footer>
-      {step === 2 && (
+      {step === 2 && live && (
         <button className="link" onClick={live}>
           Try a live simulation instead
         </button>
@@ -230,7 +233,9 @@ export default function App() {
     warn("");
     report("");
   }
-  const [page, go] = useState(location.pathname === "/api/ingest" ? 5 : 4),
+  const [page, go] = useState(
+      !demoOnly && location.pathname === "/api/ingest" ? 5 : 4,
+    ),
     [isSample, preview] = useState(true),
     [modal, show] = useState(null);
   const [archive, save] = useState([]),
@@ -285,6 +290,12 @@ export default function App() {
         .catch(() => {});
   }
   useEffect(() => {
+    if (demoOnly) {
+      import("./benchmarks.json").then(({ default: data }) =>
+        read({ offline_benchmarks: data }),
+      );
+      return;
+    }
     if (!unlocked) {
       api("benchmarks")
         .then((data) => read((m) => ({ ...m, offline_benchmarks: data })))
@@ -418,13 +429,18 @@ export default function App() {
   return (
     <>
       <header>
-        <div className="wrap bar">
+        <div className={demoOnly ? "wrap bar basic" : "wrap bar"}>
           <button className="brand" onClick={() => nav(4)}>
-            <img src="/assets/sentinel-volt.svg" width="35" height="35" alt="" />
+            <img
+              src="/assets/sentinel-volt.svg"
+              width="35"
+              height="35"
+              alt=""
+            />
             SentinelAI
           </button>
           <nav>
-            {[4, 0, 1, 2, 5, 3].map((i) => (
+            {(demoOnly ? [4, 0, 1, 3] : [4, 0, 1, 2, 5, 3]).map((i) => (
               <button
                 key={i}
                 className={page === i ? "current" : ""}
@@ -454,6 +470,7 @@ export default function App() {
       <main className="wrap">
         {page === 4 ? (
           <Start
+            demoOnly={demoOnly}
             key={String(isSample)}
             online={online}
             live={!isSample}
@@ -473,14 +490,14 @@ export default function App() {
                     "Monitor log activity and investigate anomalies.",
                     "Search diagnoses and review recommended actions.",
                     "Paste or upload logs, review the text, then send it for analysis.",
-                    "Offline evaluation results from the connected backend.",
+                    "Saved evaluation results for anomaly detection and runbook retrieval.",
                     "",
                     "Send application logs to SentinelAI over HTTP.",
                   ][page]
                 }
               </p>
             </div>
-            {page < 2 && (
+            {!demoOnly && page < 2 && (
               <div className="tools">
                 <label className="control">
                   <i className={isSample ? "gold" : online ? "" : "red"} />
@@ -831,7 +848,7 @@ export default function App() {
                 mode(true);
                 nav(0);
               }}
-              live={unlocked ? sim : () => nav(5)}
+              live={demoOnly ? null : unlocked ? sim : () => nav(5)}
             />
           ) : modal === "sim" ? (
             <>

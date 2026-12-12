@@ -1218,3 +1218,12 @@ nav {
   display: block;
   margin: 12px 0;
 }
+@media (max-width: 500px) {
+  .basic nav {
+    grid-template-columns: repeat(4, 1fr);
+    height: 44px;
+  }
+  .basic nav button {
+    font-size: 11px;
+  }
+}

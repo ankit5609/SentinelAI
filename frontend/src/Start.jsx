@@ -12,7 +12,16 @@ import {
 import { incidents, sample } from "./sample";
 import { Timeline, time } from "./Charts";
 
-export function Start({ nav, demo, inspect, online, stream, archive, live }) {
+export function Start({
+  demoOnly,
+  nav,
+  demo,
+  inspect,
+  online,
+  stream,
+  archive,
+  live,
+}) {
   const [selected, pick] = useState(null);
   const [stage, step] = useState(1);
   const rows = live ? stream : sample;
@@ -40,16 +49,22 @@ export function Start({ nav, demo, inspect, online, stream, archive, live }) {
             review suggested fixes.
           </p>
         </div>
-        <div className="tools">
-          <button className="btn" onClick={() => nav(5)}>
-            <Cable />
-            Connect application
+        {demoOnly ? (
+          <button className="btn" onClick={() => nav(0)}>
+            View overview <ArrowRight />
           </button>
-          <button className="btn primary" onClick={() => nav(2)}>
-            <FileSearch />
-            Analyze my logs
-          </button>
-        </div>
+        ) : (
+          <div className="tools">
+            <button className="btn" onClick={() => nav(5)}>
+              <Cable />
+              Connect application
+            </button>
+            <button className="btn primary" onClick={() => nav(2)}>
+              <FileSearch />
+              Analyze my logs
+            </button>
+          </div>
+        )}
       </div>
       <div className="between context">
         <small>
@@ -58,7 +73,7 @@ export function Start({ nav, demo, inspect, online, stream, archive, live }) {
             ? online
               ? "Live workspace"
               : "Stream disconnected"
-            : "Interactive example · sample data"}
+            : "Sample data · Select a spike to investigate"}
         </small>
         <button className="link" onClick={live ? () => nav(0) : demo}>
           {live ? "Open overview" : "Explore a demo"}
